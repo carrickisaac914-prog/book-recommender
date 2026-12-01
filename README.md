@@ -1,6 +1,6 @@
 # Book Recommendation System
 
-A 6-person group project. We use machine learning to predict how much a reader will like a book, then recommend the books with the highest predicted rating.
+A 7-person group project. We use machine learning to predict how much a reader will like a book, then recommend the books with the highest predicted rating.
 
 ## 1. Project overview
 
