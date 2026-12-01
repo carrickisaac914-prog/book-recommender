@@ -1,16 +1,56 @@
 # Book Recommendation System
 
-A 6-person group project. We predict how much a reader will like a book, using machine learning.
+A 6-person group project. We use machine learning to predict how much a reader will like a book, then recommend the books with the highest predicted rating.
 
-## 1. Goal and success metric
+## 1. Project overview
 
-Predict `rating` (1-5 stars) from user history, book attributes and user-book interactions.
+Readers have too many books to choose from. Given a reader and their past ratings, our system answers one question: **"Which books should this reader read next?"**
+
+How it works:
+
+1. A model predicts the `rating` (1-5 stars) a reader would give each book they have not read yet.
+2. The books are ranked by predicted rating.
+3. The web app shows the top-N books (default N = 10) for the chosen reader.
+
+## 2. Goal and success metric
+
+Predict `rating` from reader history, book attributes and reader-book interactions.
 
 - **Primary metric: MAE** (average error in stars)
 - **Secondary metric: RMSE** (punishes big misses)
 - Success = a tuned tree model beats the Ridge baseline on MAE on `test.csv`, and a working web app serves live recommendations.
 
-## 2. Teams and folders
+## 3. Dataset
+
+The data team picks the final dataset in week 1. The plan assumes a public ratings dataset such as **Goodbooks-10k** (Kaggle), which has:
+
+| File | Key columns |
+|------|-------------|
+| ratings | `user_id`, `book_id`, `rating` |
+| books | `book_id`, `title`, `authors`, `original_publication_year`, `average_rating`, `ratings_count`, `language_code` |
+| tags | `book_id`, `tag` (genres and shelves) |
+
+Cleaning rules: remove duplicate ratings, fix missing values, drop very sparse readers and books. The train/test split is fixed once and never changed. Exact schemas are in `CONTRACT.md`.
+
+## 4. Example features
+
+| Group | Examples |
+|-------|----------|
+| Reader | average rating given, number of ratings, favourite genres |
+| Book | average rating, popularity (`ratings_count`), publication year, genre tags, author |
+| Reader-book | reader's affinity for the book's genres, gap between reader average and book average, title/tag text (TF-IDF) |
+
+The features team builds these in `features/pipeline.py`. Final choices are listed in `CONTRACT.md`.
+
+## 5. What the app does
+
+| Part | Description |
+|------|-------------|
+| FastAPI backend | Receives a reader and a number N, scores the candidate books with `best_model.joblib`, returns the top-N titles with predicted ratings |
+| Streamlit UI | Pick a reader (or enter a few books you liked) and see the ranked recommendations |
+| Known limit | A brand-new reader with no ratings falls back to the most popular books (cold start) |
+
+## 6. Teams and folders
 
 | Team | People | Folder | Mission |
 |------|--------|--------|---------|
@@ -20,7 +60,7 @@ Predict `rating` (1-5 stars) from user history, book attributes and user-book in
 | modeling | 3 | `modeling/` | baseline, XGBoost/LightGBM, tuning, evaluation |
 | deploy | 3 | `deploy/` | FastAPI backend, Streamlit UI, final presentation |
 
-## 3. The pipeline
+## 7. The pipeline
 
 ```
 data -> features -> modeling -> deploy
@@ -35,7 +75,23 @@ data -> features -> modeling -> deploy
 
 Exact schemas, file paths and function signatures are in `CONTRACT.md`. It is the single source of truth.
 
-## 4. How to use this repo with an AI
+## 8. Repository layout
+
+```
+book-recommender/
+├── .github/
+├── data/
+├── deploy/
+├── features/
+├── lead/
+├── modeling/
+├── CONTRACT.md
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
+
+## 9. How to use this repo with an AI
 
 1. Open your AI (Claude, ChatGPT, etc.).
 2. Paste **this README**, then `CONTRACT.md`, then **your team README** (e.g. `features/README.md`).
@@ -44,7 +100,7 @@ Exact schemas, file paths and function signatures are in `CONTRACT.md`. It is th
 5. Put the files in your folder, run the test commands the AI gives you, then open a PR.
 6. If the AI wants to change the contract, **stop and ask the lead.**
 
-## 5. Git rules
+## 10. Git rules
 
 - **Never push directly to `main`.**
 - One branch per team: `team/data`, `team/features`, `team/modeling`, `team/deploy`.
@@ -59,7 +115,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## 6. Timeline (4 weeks)
+## 11. Timeline (4 weeks)
 
 | Week | data | features | modeling | deploy |
 |------|------|----------|----------|--------|
