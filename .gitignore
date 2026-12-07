@@ -226,4 +226,14 @@ data/processed/
 data/raw
 data/processed/
 
+<<<<<<< Updated upstream
 features/preprocessor.joblib
+=======
+features/preprocessors.joblib
+
+features/preprocessors.joblib
+
+features/preproccessor.joblib
+
+features/*.joblib
+>>>>>>> Stashed changes
