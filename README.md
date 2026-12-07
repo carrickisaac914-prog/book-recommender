@@ -123,3 +123,28 @@ pip install -r requirements.txt
 | 2 | Finish EDA report, fix data issues found | Test on real `train.csv`, save `preprocessor.joblib` | Real baseline + Random Forest on `train.csv` | Pydantic input model, API tested with a dummy model |
 | 3 | Support other teams, data questions | Bug fixes, extra features only if lead approves | XGBoost + LightGBM, tuning, `best_model.joblib`, `metrics.json` | Connect real `best_model.joblib` to API and UI |
 | 4 | EDA slides | Feature slides | Results slides | Final demo, presentation, rehearsal |
+
+
+## 12. Results and how to run
+
+Test set: 1,195,296 ratings. Lower is better.
+
+| Model | MAE | RMSE |
+|-------|-----|------|
+| Ridge (baseline) | 0.6718 | 0.8586 |
+| Random Forest | 0.6710 | 0.8577 |
+| **XGBoost (best)** | **0.6699** | 0.8562 |
+| LightGBM | 0.6699 | 0.8561 |
+| Always predict the mean | 0.7740 | 0.9903 |
+
+A tree model beats the Ridge baseline, but only by about 0.002 stars. Most of the signal comes from each reader's and book's average rating. Reader and genre features would be the next improvement.
+
+Run order, from the repo root (see `lead/README.md` for details):
+
+```
+python data/clean.py                      # builds data/processed/train.csv and test.csv
+python -m modeling.train                  # trains the models
+python lead/check_integration.py          # checks every team against CONTRACT.md
+python -m uvicorn deploy.api:app          # starts the API on http://localhost:8000
+python -m streamlit run deploy/app.py     # starts the web app (API must be running)
+```
