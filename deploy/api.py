@@ -1,18 +1,17 @@
-"""Deploy team, week 1: API skeleton that returns dummy values.
-Follows CONTRACT.md section 6. Run from the repo root:
+"""Deploy team: FastAPI backend (follows CONTRACT.md section 6).
+Run from the repo root:
     uvicorn deploy.api:app --reload
+Loads modeling/best_model.joblib, modeling/metrics.json and data/books_catalog.csv once at startup.
 """
 import json
-from pathlib import Path
 
-import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Book Recommendation API")
+from deploy.service import METRICS_PATH, Recommender
 
-CATALOG = pd.read_csv(Path("data/books_catalog.csv"))
-METRICS_PATH = Path("modeling/metrics.json")
+app = FastAPI(title="Book Recommendation API")
+recommender = Recommender()  # loads the model and data once
 
 
 class PredictRequest(BaseModel):
@@ -32,28 +31,15 @@ def health():
 
 @app.get("/metrics")
 def metrics():
-    if METRICS_PATH.exists():
-        return json.loads(METRICS_PATH.read_text())
-    return {"note": "metrics.json not available yet (dummy mode)"}
+    return json.loads(METRICS_PATH.read_text())
 
 
 @app.post("/predict")
 def predict(req: PredictRequest):
-    # DUMMY value. Week 3: replace with best_model.joblib
-    return {"user_id": req.user_id, "book_id": req.book_id, "predicted_rating": 4.0}
+    rating = recommender.predict(req.user_id, req.book_id)
+    return {"user_id": req.user_id, "book_id": req.book_id, "predicted_rating": rating}
 
 
 @app.post("/recommend")
 def recommend(req: RecommendRequest):
-    # DUMMY: most popular books. Week 3: score books with best_model.joblib
-    top = CATALOG.sort_values("ratings_count", ascending=False).head(req.n)
-    recs = [
-        {
-            "book_id": int(r.book_id),
-            "title": str(r.title),
-            "authors": str(r.authors),
-            "predicted_rating": float(r.average_rating),
-        }
-        for r in top.itertuples()
-    ]
-    return {"user_id": req.user_id, "recommendations": recs}
+    return {"user_id": req.user_id, "recommendations": recommender.recommend(req.user_id, req.n)}
